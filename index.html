@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinta Camp — Edición Investigadores Geopolíticos 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-900:#000429;
+  --navy-800:#060b3a;
+  --navy-700:#0e1655;
+  --navy-600:#161f6b;
+  --yellow:#ffed00;
+  --yellow-dim:#c9bd2a;
+  --blue:#5454be;
+  --blue-light:#8888e0;
+  --green:#4ade80;
+  --pink:#f9066f;
+  --white:#f5f6ff;
+  --muted:#9aa1d4;
+  --font-pixel:'Press Start 2P', monospace;
+  --font-body:'Space Grotesk', sans-serif;
+  --font-mono:'Space Mono', monospace;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--navy-900);
+  color:var(--white);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ---------- Starfield ---------- */
+#starfield{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0.7;
+}
+
+/* ---------- Scanline overlay ---------- */
+.scanlines{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.015) 0px,
+    rgba(255,255,255,0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode:overlay;
+}
+
+.vignette{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  box-shadow:inset 0 0 220px rgba(0,0,0,0.75);
+}
+
+main, header, footer{
+  position:relative;
+  z-index:2;
+}
+
+img{max-width:100%;display:block;}
+
+/* ---------- Typography helpers ---------- */
+.pixel{font-family:var(--font-pixel);}
+.mono{font-family:var(--font-mono);}
+.eyebrow{
+  font-family:var(--font-mono);
+  text-transform:uppercase;
+  letter-spacing:0.15em;
+  font-size:0.75rem;
+  color:var(--yellow);
+  display:inline-flex;
+  align-items:center;
+  gap:0.6em;
+}
+.eyebrow::before{
+  content:'';
+  width:8px;height:8px;
+  background:var(--yellow);
+  display:inline-block;
+  box-shadow:0 0 0 3px rgba(255,237,0,0.15);
+}
+
+h1,h2,h3{margin:0;font-weight:700;}
+p{line-height:1.6;color:var(--muted);}
+
+.container{
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 clamp(20px,5vw,64px);
+}
+
+section{
+  padding:clamp(64px,10vw,140px) 0;
+  position:relative;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:var(--font-mono);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  font-size:0.85rem;
+  color:var(--navy-900);
+  background:var(--yellow);
+  border:none;
+  padding:16px 28px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  text-decoration:none;
+  box-shadow:4px 4px 0 var(--blue);
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+  position:relative;
+}
+.btn:hover{
+  transform:translate(-2px,-2px);
+  box-shadow:6px 6px 0 var(--blue);
+}
+.btn:active{
+  transform:translate(1px,1px);
+  box-shadow:2px 2px 0 var(--blue);
+}
+.btn .arrow{
+  width:0;height:0;
+  border-top:5px solid transparent;
+  border-bottom:5px solid transparent;
+  border-left:7px solid var(--navy-900);
+}
+.btn.secondary{
+  background:transparent;
+  color:var(--white);
+  border:2px solid var(--blue-light);
+  box-shadow:none;
+}
+.btn.secondary:hover{
+  background:rgba(84,84,190,0.18);
+  transform:none;
+}
+.btn.secondary .arrow{border-left-color:var(--white);}
+
+/* ---------- Dotted divider (pixel level marker) ---------- */
+.pixel-divider{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  padding:36px 0;
+  opacity:0.6;
+}
+.pixel-divider span{
+  width:6px;height:6px;
+  background:var(--yellow-dim);
+}
+.pixel-divider span:nth-child(3n){background:var(--blue-light);}
+
+/* ---------- HUD progress tracker ---------- */
+#hud{
+  position:fixed;
+  right:22px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+#hud .hud-track{
+  position:relative;
+  width:3px;
+  height:280px;
+  background:rgba(154,161,212,0.2);
+}
+#hud .hud-fill{
+  position:absolute;
+  bottom:0;left:0;
+  width:100%;
+  background:var(--yellow);
+  height:0%;
+  transition:height 0.25s ease-out;
+}
+#hud .hud-marker{
+  position:absolute;
+  left:50%;
+  transform:translate(-50%,50%);
+  bottom:0%;
+  width:12px;height:12px;
+  background:var(--navy-900);
+  border:2px solid var(--yellow);
+  transition:bottom 0.25s ease-out;
+}
+#hud .hud-label{
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  letter-spacing:0.1em;
+  color:var(--yellow);
+  writing-mode:vertical-rl;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+#hud .hud-pct{
+  font-family:var(--font-mono);
+  font-size:0.7rem;
+  color:var(--muted);
+}
+
+@media (max-width:900px){
+  #hud{
+    top:0; right:0; left:0; transform:none;
+    flex-direction:row;
+    justify-content:space-between;
+    padding:10px 16px;
+    background:rgba(0,4,41,0.92);
+    backdrop-filter:blur(4px);
+    border-bottom:1px solid var(--navy-700);
+  }
+  #hud .hud-track{
+    width:calc(100vw - 170px);
+    height:4px;
+  }
+  #hud .hud-fill{height:100%;width:0%;bottom:auto;}
+  #hud .hud-marker{
+    left:auto; bottom:auto; top:50%;
+    transform:translate(-50%,-50%);
+  }
+  #hud .hud-label{writing-mode:horizontal-tb;font-size:0.6rem;}
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal{
+  opacity:0;
+  transform:translateY(28px);
+  transition:opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.zone-card{
+  background:var(--navy-800);
+  border-left:3px solid var(--blue);
+  padding:32px clamp(20px,4vw,44px);
+  transition:border-color 0.2s ease, background 0.2s ease;
+}
+.zone-card:hover{border-color:var(--yellow);background:var(--navy-700);}
+.zone-card.final{border-color:var(--yellow);background:var(--navy-700);}
+.zone-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:16px;
+  margin-bottom:14px;
+}
+.zone-tag{
+  font-size:0.7rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--yellow);
+  white-space:nowrap;
+  padding:4px 10px;
+  background:rgba(255,237,0,0.08);
+}
+.zone-head h3{font-size:1.2rem;color:var(--white);}
+.zone-card p{max-width:760px;}
+.zone-mentors{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:18px;
+}
+.zone-mentors span{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--muted);
+  border:1px solid var(--navy-600);
+  padding:6px 12px;
+}
+
+.speaker-card{
+  background:var(--navy-800);
+  padding:20px;
+  border:1px solid var(--navy-700);
+  transition:border-color 0.2s ease, transform 0.2s ease;
+}
+.speaker-card:hover{border-color:var(--yellow);transform:translateY(-4px);}
+.speaker-photo{
+  width:100%;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  margin-bottom:16px;
+  border:2px solid var(--navy-600);
+  filter:grayscale(0.35) contrast(1.05);
+}
+.speaker-photo img{width:100%;height:100%;object-fit:cover;}
+.speaker-card h3{font-size:1rem;color:var(--white);margin-bottom:4px;}
+.speaker-card .role{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--yellow);
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  margin-bottom:10px;
+}
+.speaker-card p:not(.role){font-size:0.85rem;}
+
+@media (max-width:900px){
+  .req-grid{grid-template-columns:1fr !important;}
+}
+
+.check-list{
+  list-style:none;
+  margin:28px 0 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.check-list li{
+  position:relative;
+  padding-left:34px;
+  color:var(--white);
+  font-size:0.98rem;
+  line-height:1.5;
+}
+.check-list li::before{
+  content:'';
+  position:absolute;
+  left:0;top:3px;
+  width:20px;height:20px;
+  background:var(--green);
+  clip-path:polygon(14% 44%, 0 65%, 34% 100%, 100% 20%, 80% 0%, 32% 62%);
+}
+.check-list li strong{color:var(--yellow);}
+.check-list li.trophy::before{
+  content:'🏆';
+  background:none;
+  clip-path:none;
+  font-size:16px;
+  line-height:1;
+  top:0;
+}
+
+.journey{
+  margin-top:48px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  max-width:640px;
+}
+.journey-step{
+  width:100%;
+  background:var(--navy-800);
+  border:1px solid var(--navy-600);
+  border-left:3px solid var(--yellow);
+  padding:20px 26px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  transition:border-color 0.2s ease, background 0.2s ease;
+}
+.journey-step:hover{border-left-color:var(--blue-light);background:var(--navy-700);}
+.journey-step.final{border-left-color:var(--green);background:var(--navy-700);}
+.journey-marker{
+  flex-shrink:0;
+  color:var(--yellow);
+  font-size:0.85rem;
+  letter-spacing:0.05em;
+}
+.journey-step p{margin:0;color:var(--white);font-size:0.98rem;}
+.journey-arrow{
+  color:var(--muted);
+  font-size:1.1rem;
+  padding:4px 0;
+}
+
+@media (min-width:820px){
+  .journey{max-width:100%;}
+  .journey-step{max-width:640px;margin:0 auto;}
+}
+
+.plain-list{
+  list-style:none;
+  margin:24px 0 0;
+  padding:0;
+  display:flex;flex-direction:column;gap:14px;
+}
+.plain-list li{
+  position:relative;
+  padding-left:22px;
+  color:var(--white);
+  font-size:0.98rem;
+}
+.plain-list li::before{
+  content:'—';
+  position:absolute;left:0;top:0;
+  color:var(--blue-light);
+}
+
+.info-grid{
+  margin-top:48px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:2px;
+  background:var(--navy-600);
+}
+.info-stat{
+  background:var(--navy-900);
+  padding:32px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.info-stat .num{
+  font-size:clamp(1.6rem,3vw,2.2rem);
+  color:var(--yellow);
+}
+.info-stat .label{
+  font-size:0.85rem;
+  color:var(--muted);
+}
+
+.faq-banner{
+  background:var(--yellow);
+  padding:20px 28px;
+  display:flex;
+  align-items:center;
+  margin-bottom:8px;
+}
+.faq-list{
+  display:flex;
+  flex-direction:column;
+}
+.faq-item{
+  border-bottom:1px solid var(--navy-700);
+}
+.faq-q{
+  width:100%;
+  text-align:left;
+  background:none;
+  border:none;
+  color:var(--white);
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:1rem;
+  padding:22px 4px;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+}
+.faq-q::after{
+  content:'+';
+  font-family:var(--font-mono);
+  color:var(--yellow);
+  font-size:1.3rem;
+  flex-shrink:0;
+  transition:transform 0.2s ease;
+}
+.faq-item.open .faq-q::after{transform:rotate(45deg);}
+.faq-a{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.3s ease, padding 0.3s ease;
+  padding:0 4px;
+}
+.faq-item.open .faq-a{
+  max-height:240px;
+  padding:0 4px 22px;
+}
+.faq-a p{margin:0;font-size:0.95rem;}
+
+.social-dot{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:var(--blue);
+  color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  font-weight:700;
+  text-decoration:none;
+  transition:background 0.2s ease;
+}
+.social-dot:hover{background:var(--yellow);color:var(--navy-900);}
+
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1;transform:none;transition:none;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div id="hud">
+  <span class="hud-label" id="hudLabel">INICIO</span>
+  <div class="hud-track">
+    <div class="hud-fill" id="hudFill"></div>
+    <div class="hud-marker" id="hudMarker"></div>
+  </div>
+  <span class="hud-pct" id="hudPct">0%</span>
+</div>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<header id="hero" style="min-height:100vh;display:flex;align-items:center;padding:120px 0 60px;">
+  <div class="container reveal is-visible" style="text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:10px;border:1px solid var(--navy-600);padding:8px 16px;margin-bottom:36px;">
+      <span style="width:8px;height:8px;background:var(--green);display:inline-block;"></span>
+      <span class="mono" style="font-size:0.7rem;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;">Tinta Digital · Transmisión activa</span>
+    </div>
+
+    <div class="pixel" style="font-size:clamp(2.2rem,9vw,5.2rem);line-height:1.15;color:var(--white);text-shadow:5px 5px 0 var(--blue);">
+      TINTA<br>
+      <span style="color:var(--yellow);">CAMP</span>
+    </div>
+
+    <div class="mono" style="margin-top:22px;font-size:clamp(0.75rem,2vw,1rem);letter-spacing:0.25em;color:var(--muted);text-transform:uppercase;">
+      Edición · Investigadores Geopolíticos · 2026
+    </div>
+
+    <p style="max-width:640px;margin:32px auto 0;font-size:clamp(1.05rem,2.2vw,1.25rem);color:var(--white);font-weight:600;">
+      El mundo ya cambió. La forma de investigarlo también.
+    </p>
+    <p style="max-width:640px;margin:18px auto 0;font-size:clamp(1rem,2vw,1.15rem);color:var(--white);opacity:0.85;">
+      Las decisiones que hoy transforman la economía, la política, la tecnología o las redes sociales ya no se explican desde un solo país. Todo está conectado. Y quienes saben leer esas conexiones son quienes mejor entienden lo que está pasando.
+    </p>
+    <p style="max-width:640px;margin:18px auto 0;font-size:clamp(1rem,2vw,1.15rem);color:var(--white);opacity:0.85;">
+      Si ya investigas o creas contenido, este entrenamiento está diseñado para ayudarte a desarrollar esa mirada. Porque el mundo ya no se entiende por partes. <strong style="color:var(--yellow);">Se entiende conectando las piezas.</strong>
+    </p>
+
+    <div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:44px;">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSd2qU7B7OX3lfFf7eQ4bKfeXqneHSDaMnSqRpFaLbFB0NWm7A/viewform?usp=dialog" class="btn">Quiero mi beca <span class="arrow"></span></a>
+      <a href="#briefing" class="btn secondary">Ver qué voy a aprender <span class="arrow"></span></a>
+    </div>
+
+    <div class="pixel-divider" style="margin-top:60px;">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ BRIEFING ============ -->
+<section id="briefing">
+  <div class="container">
+    <div class="reveal" style="max-width:900px;">
+      <span class="eyebrow">Por qué esta edición</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);margin-top:18px;line-height:1.3;">
+        Entrenarás como lo hace un investigador geopolítico.
+      </h2>
+    </div>
+
+    <div class="reveal" style="margin-top:48px;background:var(--navy-800);border:1px solid var(--navy-600);padding:clamp(24px,4vw,48px);position:relative;">
+      <div style="position:absolute;top:-1px;left:-1px;width:16px;height:16px;border-top:3px solid var(--yellow);border-left:3px solid var(--yellow);"></div>
+      <div style="position:absolute;bottom:-1px;right:-1px;width:16px;height:16px;border-bottom:3px solid var(--yellow);border-right:3px solid var(--yellow);"></div>
+
+      <p style="color:var(--white);opacity:0.9;font-size:1.05rem;">
+        Durante 20 horas trabajarás con casos reales para aprender cómo investigar fenómenos que hoy marcan la conversación global: el avance de la inteligencia artificial, la desinformación, las tensiones geopolíticas, el papel de actores como China en América Latina y otros procesos que terminan impactando también en Ecuador.
+      </p>
+      <p style="margin-top:16px;">
+        Con el acompañamiento de nuestros mentores desarrollarás una investigación propia utilizando herramientas digitales, verificación, análisis y storytelling. <strong style="color:var(--yellow);">El objetivo es que no solo entiendas mejor el mundo, sino que también puedas explicarlo a través de historias que conecten con nuevas audiencias digitales.</strong>
+      </p>
+      <p style="margin-top:16px;">
+        Al finalizar, transformarás tu investigación en una pieza lista para publicarse en redes sociales. <strong style="color:var(--yellow);">Las mejores serán reconocidas económicamente</strong> y difundidas a través de los canales de Tinta Digital y sus aliados.
+      </p>
+    </div>
+
+    <div class="pixel-divider"><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">Lo que aprenderás</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);margin-top:18px;max-width:760px;line-height:1.3;">
+        Al terminar el Tinta Camp podrás:
+      </h2>
+    </div>
+
+    <ul class="check-list reveal" style="margin-top:48px;max-width:760px;">
+      <li>Explicar por qué lo que ocurre al otro lado del mundo termina siendo noticia en Ecuador y América Latina.</li>
+      <li>Desarrollar investigaciones periodísticas con el potencial de abrir conversaciones e influir en la agenda pública.</li>
+      <li>Incorporar inteligencia artificial a tus investigaciones sin perder el rigor ni el criterio periodístico.</li>
+      <li>Detectar desinformación, deepfakes y contenido manipulado utilizando herramientas de verificación digital.</li>
+      <li>Transformar investigaciones complejas en videos, carruseles y otros formatos digitales pensados para las audiencias de hoy.</li>
+      <li>Aprender de periodistas e investigadores nacionales e internacionales que hoy están cubriendo estos temas sobre el terreno.</li>
+      <li>Construir una red de contactos con periodistas y creadores de contenido que comparten tu interés por investigar el mundo desde otra perspectiva.</li>
+      <li class="trophy">Presentar una investigación (para social media) propia con la posibilidad de que sea reconocida económicamente y publicada por Tinta Digital.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PROGRAM ============ -->
+<section id="program">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">Programa</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);margin-top:18px;max-width:760px;line-height:1.3;">
+        ¿Cómo está organizado el entrenamiento?
+      </h2>
+      <p style="margin-top:16px;max-width:640px;">20 horas de formación práctica para que pases de una idea a una investigación lista para publicar. Cada bloque suma una habilidad distinta y, al final, habrás desarrollado una pieza propia con acompañamiento de mentores.</p>
+    </div>
+
+    <div class="zones" style="margin-top:56px;display:flex;flex-direction:column;gap:2px;">
+
+      <div class="zone-card reveal">
+        <div class="zone-head">
+          <span class="zone-tag mono">Bloque 01 · 4h</span>
+          <h3>El tablero global: cómo se mueve el poder</h3>
+        </div>
+        <p>Descubrirás cómo investigar las conexiones entre los grandes actores internacionales y lo que ocurre en Ecuador y América Latina. China será uno de los principales casos de estudio para aprender a rastrear inversiones, decisiones políticas y movimientos estratégicos, sin perder de vista que entenderás un método que podrás aplicar para analizar cualquier país o fenómeno internacional.</p>
+      </div>
+
+      <div class="zone-card reveal">
+        <div class="zone-head">
+          <span class="zone-tag mono">Bloque 02 · 4h</span>
+          <h3>Metodologías de investigación periodística</h3>
+        </div>
+        <p>Aprenderás a encontrar información donde otros no buscan. Trabajarás con fuentes públicas, contratación estatal, y técnicas para construir investigaciones sólidas desde la primera hipótesis hasta la organización de la evidencia.</p>
+      </div>
+
+      <div class="zone-card reveal">
+        <div class="zone-head">
+          <span class="zone-tag mono">Bloque 03 · 4h</span>
+          <h3>IA y herramientas digitales</h3>
+        </div>
+        <p>Descubrirás cómo usar inteligencia artificial para investigar mejor y ahorrar tiempo. Además aprenderás a detectar deepfakes, verificar información, proteger tus fuentes y utilizar herramientas digitales que hoy forman parte del trabajo periodístico.</p>
+      </div>
+
+      <div class="zone-card reveal">
+        <div class="zone-head">
+          <span class="zone-tag mono">Bloque 04 · 4h</span>
+          <h3>Creación de contenido</h3>
+        </div>
+        <p>Porque una gran investigación solo genera impacto cuando la gente la entiende. Aprenderás a convertir hallazgos complejos en contenido claro, atractivo y pensado para las audiencias digitales. Trabajarás la narrativa, la estructura y el formato para que tus investigaciones no se queden en un documento, sino que lleguen a las personas adecuadas.</p>
+      </div>
+
+      <div class="zone-card final reveal">
+        <div class="zone-head">
+          <span class="zone-tag mono" style="color:var(--navy-900);background:var(--yellow);">Cierre · 4h</span>
+          <h3>Mentoría, publicación y certificación</h3>
+        </div>
+        <p>Llegó el momento de presentar tu investigación. Recibirás mentoría personalizada para fortalecerla, adaptarla al formato digital y prepararla para su publicación. Además, las mejores investigaciones serán reconocidas económicamente y, al finalizar el programa, recibirás tu certificado de participación.</p>
+      </div>
+
+    </div>
+
+    <div class="pixel-divider"><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<!-- ============ SPEAKERS ============ -->
+<section id="speakers">
+  <div class="container">
+    <div class="reveal" style="max-width:900px;">
+      <span class="eyebrow">Tus mentores</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);margin-top:18px;line-height:1.3;">
+        No aprenderás solo de Tinta Digital y su equipo.
+      </h2>
+    </div>
+
+    <div class="reveal" style="margin-top:48px;background:var(--navy-800);border:1px solid var(--navy-600);padding:clamp(24px,4vw,48px);position:relative;">
+      <div style="position:absolute;top:-1px;left:-1px;width:16px;height:16px;border-top:3px solid var(--yellow);border-left:3px solid var(--yellow);"></div>
+      <div style="position:absolute;bottom:-1px;right:-1px;width:16px;height:16px;border-bottom:3px solid var(--yellow);border-right:3px solid var(--yellow);"></div>
+
+      <p style="color:var(--white);opacity:0.9;font-size:1.05rem;">
+        Durante el Tinta Camp te acompañarán periodistas, investigadores y especialistas de distintos países que todos los días están explicando el mundo desde sus redacciones, organizaciones y medios. Aprenderás de quienes hoy están haciendo este trabajo, compartiendo sus metodologías, herramientas y experiencias reales.
+      </p>
+    </div>
+
+    <div class="pixel-divider"><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<!-- ============ RECORRIDO ============ -->
+<section id="method">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">Tu recorrido</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.4rem);margin-top:18px;line-height:1.3;max-width:640px;">
+        Así será tu recorrido en el Tinta Camp
+      </h2>
+    </div>
+
+    <div class="journey reveal">
+      <div class="journey-step">
+        <span class="journey-marker mono">01</span>
+        <p>Postulas</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step">
+        <span class="journey-marker mono">02</span>
+        <p>Obtienes una beca</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step">
+        <span class="journey-marker mono">03</span>
+        <p>Aprendes junto a mentores nacionales e internacionales</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step">
+        <span class="journey-marker mono">04</span>
+        <p>Investigas un caso real utilizando metodologías periodísticas, IA y herramientas digitales</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step">
+        <span class="journey-marker mono">05</span>
+        <p>Transformas tu investigación en contenido para redes sociales</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step">
+        <span class="journey-marker mono">06</span>
+        <p>La publicas en las redes sociales de un medio de comunicación</p>
+      </div>
+      <div class="journey-arrow">↓</div>
+      <div class="journey-step final">
+        <span class="journey-marker mono">07</span>
+        <p>Las mejores investigaciones reciben un reconocimiento económico</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REQUISITOS ============ -->
+<section id="requisitos">
+  <div class="container">
+    <div class="reveal" style="max-width:720px;">
+      <h2 style="font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.3;">¿Cómo puedo aplicar a la beca?</h2>
+      <p style="margin-top:14px;">Para postular deberás cumplir con estos requisitos.</p>
+    </div>
+
+    <div class="reveal req-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:44px;">
+      <div>
+        <span class="eyebrow">Perfil de acceso</span>
+        <h3 style="color:var(--white);font-size:1.1rem;margin:16px 0 10px;">Perfil de los postulantes</h3>
+        <p>Este Bootcamp está dirigido a:</p>
+        <ul class="plain-list">
+          <li>Estudiantes de pregrado en ciencias sociales (periodismo, economía, ciencia política, relaciones internacionales o carreras afines).</li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="eyebrow">Requisitos</span>
+        <h3 style="color:var(--white);font-size:1.1rem;margin:16px 0 10px;">¿Qué necesito para poder aplicar?</h3>
+        <ul class="check-list">
+          <li>Tener disponibilidad para completar las 20 horas de formación virtual durante los meses de agosto y septiembre de 2026.</li>
+          <li>Contar con una computadora y conexión estable a internet.</li>
+          <li>Comprometerte a desarrollar una investigación, reportaje o contenido periodístico propio durante el Bootcamp.</li>
+          <li>Estar dispuesto a adaptar y publicar tu investigación en formatos digitales, preferentemente a través de las redes sociales de un medio de comunicación, como parte del proyecto final.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal" style="text-align:center;margin-top:48px;">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSd2qU7B7OX3lfFf7eQ4bKfeXqneHSDaMnSqRpFaLbFB0NWm7A/viewform?usp=dialog" class="btn">Quiero mi beca <span class="arrow"></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INFO PRACTICA ============ -->
+<section id="info" style="background:var(--navy-800);">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">Información práctica</span>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.4rem);margin-top:18px;max-width:640px;line-height:1.3;">Los datos que necesitas antes de aplicar</h2>
+    </div>
+
+    <div class="info-grid reveal">
+      <div class="info-stat">
+        <span class="mono num">100%</span>
+        <span class="label">Virtual</span>
+      </div>
+      <div class="info-stat">
+        <span class="mono num">20h</span>
+        <span class="label">4 sesiones, martes y jueves</span>
+      </div>
+      <div class="info-stat">
+        <span class="mono num">15</span>
+        <span class="label">Becas completas disponibles</span>
+      </div>
+      <div class="info-stat">
+        <span class="mono num">2026</span>
+        <span class="label">Convocatoria — fechas por confirmar</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="container">
+    <div class="reveal faq-banner">
+      <span class="pixel" style="font-size:clamp(1.2rem,4vw,2rem);color:var(--navy-900);">FAQ'S</span>
+    </div>
+
+    <div class="faq-list reveal">
+
+      <div class="faq-item">
+        <button class="faq-q">¿Quiénes pueden aplicar al Tinta Camp?</button>
+        <div class="faq-a"><p>El Bootcamp está dirigido a estudiantes de pregrado de ciencias sociales (periodismo, economía, ciencia política, relaciones internacionales o carreras afines).</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿Cómo puedo aplicar al Tinta Camp?</button>
+        <div class="faq-a"><p>Solo llena el formulario en línea y sube los enlaces o documentos que respalden tu trabajo. Es sencillo y no te tomará mucho tiempo.</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿Cómo funciona el Tinta Camp?</button>
+        <div class="faq-a"><p>Es un programa intensivo de 20 horas, pensado para aprender haciendo: 70% práctica (casos reales, ejercicios, herramientas) y 30% teoría. Tendrás acompañamiento del equipo de Tinta Digital y expertos invitados durante todo el proceso.</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿En qué fechas se llevará a cabo?</button>
+        <div class="faq-a"><p>El camp será 100% virtual y se divide en cuatro sesiones de martes y jueves, repartidas en dos semanas. Las fechas exactas de esta convocatoria 2026 se confirmarán pronto.</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿Cuáles son los requisitos?</button>
+        <div class="faq-a"><p>Ser periodista de investigación o creador/a de contenido especializado en política, economía, geopolítica, seguridad o temas similares, y tener al menos dos reportajes de investigación hechos por ti y/o publicados.</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿La participación tiene algún costo?</button>
+        <div class="faq-a"><p>No. La participación es completamente gratuita para las personas seleccionadas. Esta edición entregará 15 becas completas, que incluyen acceso a toda la formación, mentoría durante el programa y certificado de participación. Además, las mejores investigaciones recibirán un reconocimiento económico al finalizar el Bootcamp.</p></div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">¿Dónde puedo encontrar más información?</button>
+        <div class="faq-a"><p>Si te queda alguna duda antes de aplicar, escríbenos directo a paozury@tintadigital.la o asistencianevolun@gmail.com. Siempre respondemos.</p></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section id="cta">
+  <div class="container" style="text-align:center;">
+    <div class="reveal">
+      <span class="eyebrow" style="justify-content:center;">Convocatoria 2026</span>
+      <h2 style="font-size:clamp(1.8rem,5vw,3.2rem);margin-top:18px;line-height:1.2;">
+        Todo empieza<br>cuando aplicas.
+      </h2>
+      <p style="max-width:520px;margin:20px auto 0;">15 becas completas. Cuatro sesiones prácticas. Mentoría directa y la posibilidad de que tu investigación se publique y sea reconocida. Postula y compite por tu lugar.</p>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSd2qU7B7OX3lfFf7eQ4bKfeXqneHSDaMnSqRpFaLbFB0NWm7A/viewform?usp=dialog" class="btn" style="margin-top:36px;">Postular ahora <span class="arrow"></span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container" style="text-align:center;padding:60px 0 40px;">
+    <p class="mono" style="font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">Diseñado con amor por</p>
+    <div class="pixel" style="margin:18px 0;font-size:1.1rem;color:var(--white);">TINTA <span style="color:var(--yellow);">DIGITAL</span></div>
+    <p class="mono" style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Con el apoyo del Instituto Republicano Internacional (IRI)</p>
+
+    <div style="display:flex;gap:16px;justify-content:center;margin-top:28px;">
+      <a href="#" class="social-dot" aria-label="Instagram">IG</a>
+      <a href="#" class="social-dot" aria-label="TikTok">TT</a>
+      <a href="#" class="social-dot" aria-label="X">X</a>
+    </div>
+
+    <p style="margin-top:36px;font-size:0.75rem;color:var(--navy-600);">© Tinta Camp 2026 — Edición Investigadores Geopolíticos</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Starfield ---------- */
+  var canvas = document.getElementById('starfield');
+  var ctx = canvas.getContext('2d');
+  var stars = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.documentElement.scrollHeight;
+  }
+  function makeStars(){
+    stars = [];
+    var count = Math.floor((canvas.width * window.innerHeight) / 9000);
+    for(var i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*1.4 + 0.4,
+        phase: Math.random()*Math.PI*2,
+        speed: 0.4 + Math.random()*0.6
+      });
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      var alpha = reduceMotion ? 0.6 : 0.35 + 0.45*Math.sin(t*0.0006*s.speed + s.phase);
+      ctx.fillStyle = 'rgba(245,246,255,'+Math.max(0.1,alpha)+')';
+      ctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+    if(!reduceMotion){ requestAnimationFrame(draw); }
+  }
+  resize(); makeStars();
+  window.addEventListener('resize', function(){ resize(); makeStars(); });
+  requestAnimationFrame(draw);
+  if(reduceMotion){ draw(0); }
+
+  /* ---------- Reveal on scroll ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.15});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  /* ---------- HUD mission tracker ---------- */
+  var zones = [
+    {id:'hero', label:'Inicio'},
+    {id:'briefing', label:'Por qué'},
+    {id:'skills', label:'Habilidades'},
+    {id:'program', label:'Programa'},
+    {id:'speakers', label:'Mentores'},
+    {id:'method', label:'Recorrido'},
+    {id:'requisitos', label:'Requisitos'},
+    {id:'info', label:'Info'},
+    {id:'faq', label:'FAQ'},
+    {id:'cta', label:'Aplicar'}
+  ];
+  var hudFill = document.getElementById('hudFill');
+  var hudMarker = document.getElementById('hudMarker');
+  var hudLabel = document.getElementById('hudLabel');
+  var hudPct = document.getElementById('hudPct');
+  var isMobile = window.matchMedia('(max-width:900px)').matches;
+
+  function onScroll(){
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min(100, Math.max(0,(scrollTop/docHeight)*100)) : 0;
+
+    if(isMobile){
+      hudFill.style.width = pct + '%';
+    } else {
+      hudFill.style.height = pct + '%';
+      hudMarker.style.bottom = pct + '%';
+    }
+    hudPct.textContent = Math.round(pct) + '%';
+
+    var current = zones[0];
+    for(var i=0;i<zones.length;i++){
+      var el = document.getElementById(zones[i].id);
+      if(el){
+        var rect = el.getBoundingClientRect();
+        if(rect.top < window.innerHeight*0.5){ current = zones[i]; }
+      }
+    }
+    hudLabel.textContent = current.label;
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', function(){ isMobile = window.matchMedia('(max-width:900px)').matches; onScroll(); });
+  onScroll();
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    btn.addEventListener('click', function(){
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(el){ el.classList.remove('open'); });
+      if(!wasOpen){ item.classList.add('open'); }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
